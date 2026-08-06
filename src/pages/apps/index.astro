@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const apps = (await getCollection('apps'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="אפליקציות — יוסף">
+  <section class="section">
+    <div class="container">
+      <h1 class="title">אפליקציות</h1>
+      <div class="columns is-multiline">
+        {apps.map(app => (
+          <div class="column is-4">
+            <div class="card">
+              <div class="card-content">
+                <p class="title is-5">
+                  {app.data.emoji} <a href={`/apps/${app.id}`}>{app.data.title}</a>
+                </p>
+                <p class="subtitle is-6">{app.data.description}</p>
+                <p class="has-text-grey is-size-7">{app.data.date.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+              </div>
+              <footer class="card-footer">
+                <a href={`/apps/${app.id}`} class="card-footer-item">
+                  {app.data.externalUrl ? 'פרטים ←' : 'כניסה ←'}
+                </a>
+                {app.data.externalUrl && (
+                  <a
+                    href={app.data.externalUrl}
+                    class="card-footer-item"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >↖ קישור</a>
+                )}
+              </footer>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

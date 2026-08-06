@@ -1,0 +1,68 @@
+---
+interface Props {
+  title: string;
+  bodyClass?: string;
+}
+
+const { title, bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang="he" dir="rtl" class="has-navbar-fixed-top">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/bulma.min.css" />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+
+    <nav class="navbar is-fixed-top" role="navigation" aria-label="ניווט ראשי">
+      <div class="navbar-brand">
+        <a class="navbar-item has-text-weight-bold" href="/">יוסף</a>
+        <a
+          role="button"
+          class="navbar-burger"
+          id="navbar-burger"
+          aria-label="תפריט"
+          aria-expanded="false"
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="navbar-menu" id="navbar-menu">
+        <div class="navbar-start">
+          <a class="navbar-item" href="/apps">אפליקציות</a>
+          <a class="navbar-item" href="/posts">פוסטים</a>
+          <a class="navbar-item" href="/chords">אקורדים</a>
+        </div>
+      </div>
+    </nav>
+
+    <slot />
+
+    <footer class="footer">
+      <div class="content has-text-centered">
+        <div class="block">
+          <a href="https://raisman.xyz" target="_blank" rel="noopener noreferrer">raisman.xyz</a>
+          <span class="mx-2">•</span>
+          <span>{new Date().getFullYear()}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const burger = document.getElementById('navbar-burger');
+      const menu = document.getElementById('navbar-menu');
+      burger?.addEventListener('click', () => {
+        burger.classList.toggle('is-active');
+        menu?.classList.toggle('is-active');
+      });
+    </script>
+
+  </body>
+</html>

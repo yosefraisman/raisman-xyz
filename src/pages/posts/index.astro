@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categoryLabels, categoryColors } from '../../lib/categories';
+
+const allPosts = await getCollection('posts');
+const sorted = allPosts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="פוסטים — יוסף">
+  <section class="section">
+    <div class="container">
+      <h1 class="title">פוסטים</h1>
+      {sorted.length === 0 && (
+        <p class="has-text-grey">אין פוסטים עדיין.</p>
+      )}
+      {sorted.map(post => (
+        <div class="box">
+          <div class="columns is-mobile is-vcentered">
+            <div class="column">
+              <a href={`/posts/${post.id}`} class="has-text-weight-bold is-size-5">
+                {post.data.title}
+              </a>
+              <p class="has-text-grey is-size-6 mt-1 mb-0">{post.data.description}</p>
+            </div>
+            <div class="column is-narrow">
+              <span class={`tag ${categoryColors[post.data.category]}`}>
+                {categoryLabels[post.data.category]}
+              </span>
+            </div>
+            <div class="column is-narrow has-text-grey is-size-7">
+              {post.data.date.toLocaleDateString('en-GB')}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

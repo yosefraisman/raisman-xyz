@@ -1,0 +1,67 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { categoryLabels, categoryColors } from '../lib/categories';
+
+interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  category?: 'art' | 'blog' | 'project';
+  artist?: string;
+  externalUrl?: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { title, description, date, category, artist, externalUrl, backHref, backLabel } = Astro.props;
+
+  const formattedDate = date.toLocaleDateString('he-IL', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={`${title} — יוסף`} bodyClass="has-background-light">
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <header class="card-header">
+          <p class="card-header-title">{title}</p>
+        </header>
+        <div class="card-content">
+          <div class="content">
+            <h1 class="title">{title}</h1>
+            {description && <p class="subtitle mb-3">{description}</p>}
+            <div class="tags is-vcentered">
+              <span class="tag is-light">{formattedDate}</span>
+              {category && (
+                <span class={`tag ${categoryColors[category]}`}>
+                  {categoryLabels[category]}
+                </span>
+              )}
+              {artist && <span class="tag is-light">{artist}</span>}
+              {externalUrl && (
+                <a
+                  href={externalUrl}
+                  class="tag is-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {externalUrl} ↗
+                </a>
+              )}
+            </div>
+            <hr />
+            <slot />
+          </div>
+        </div>
+        {backHref && (
+          <footer class="card-footer">
+            <a href={backHref} class="card-footer-item">→ {backLabel}</a>
+          </footer>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

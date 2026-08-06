@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryLabels, categoryColors } from '../lib/categories';
+
+const allPosts = await getCollection('posts');
+const recentPosts = allPosts
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+
+const allChords = await getCollection('chords');
+const recentChords = allChords
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const apps = (await getCollection('apps'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="יוסף" bodyClass="has-background-light">
+  <section class="section">
+    <div class="container">
+      <div class="columns is-multiline is-variable is-4">
+
+        <!-- Hero intro -->
+        <div class="column is-8">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title">👋 שלום</p>
+            </header>
+            <div class="card-content">
+              <div class="content">
+                <p class="is-size-5">היי, אני יוסף, ביומיום עובד ב־AWS ובשאר הזמן מכין דברים לכיף; סקריפטים וכלים וניסויים שחלקם גם שימושיים (הרוב לא). הבטחתי לסבתא לבנות אתר עם קישורים להכל, כולל אומנות שלי ואינדי ישראלי, אז הנה התחלה - תרגישו בבית.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="column is-4">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title">📬 דברו איתי</p>
+            </header>
+            <div class="card-content">
+              <div class="content">
+                <p>רוצה לדבר על באגים או סתם לתקן את האקורדים? אני כאן.</p>
+                <div class="buttons">
+                  <a
+                    href="https://github.com/yosefraisman"
+                    class="button is-small is-dark"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >GitHub ↗</a>
+                  <a
+                    href="https://www.linkedin.com/in/yosefraisman/"
+                    class="button is-small is-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >LinkedIn ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apps -->
+        <div class="column is-7">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title">🛠️ אפליקציות</p>
+            </header>
+            <div class="card-content">
+              <div class="columns is-multiline">
+                {apps.map(app => (
+                  <div class="column is-4">
+                    <div>
+                      <p class="has-text-weight-bold is-size-6 mb-1">
+                        {app.data.emoji} <a href={`/apps/${app.id}`}>{app.data.title}</a>
+                      </p>
+                      <p class="is-size-7 has-text-grey mb-2">{app.data.description}</p>
+                      <div class="buttons">
+                        <a href={`/apps/${app.id}`} class="button is-small">
+                          {app.data.externalUrl ? 'פרטים ←' : 'כניסה ←'}
+                        </a>
+                        {app.data.externalUrl && (
+                          <a
+                            href={app.data.externalUrl}
+                            class="button is-small"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >↖ קישור</a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="/apps" class="card-footer-item">כל האפליקציות ←</a>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Chords -->
+        <div class="column is-5">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title">🎸 אקורדים</p>
+            </header>
+            <div class="card-content">
+              <div class="content">
+                {recentChords.length === 0 && (
+                  <p class="has-text-grey">אין דפי אקורדים עדיין.</p>
+                )}
+                {recentChords.map(chord => (
+                  <div class="mb-3">
+                    <a href={`/chords/${chord.id}`} class="has-text-weight-bold">
+                      {chord.data.title}
+                    </a>
+                    <p class="is-size-7 has-text-grey mb-0">
+                      {chord.data.artist}
+                      {chord.data.key && (
+                        <span class="tag is-light is-small mr-2">{chord.data.key}</span>
+                      )}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="/chords" class="card-footer-item">כל האקורדים ←</a>
+            </footer>
+          </div>
+        </div>
+
+        <!-- Recent posts -->
+        <div class="column">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title">🕐 לאחרונה</p>
+            </header>
+            <div class="card-content">
+              <div class="content">
+                {recentPosts.length === 0 && (
+                  <p class="has-text-grey">אין פוסטים עדיין.</p>
+                )}
+                {recentPosts.map(post => (
+                  <div class="columns is-mobile is-vcentered mb-3">
+                    <div class="column">
+                      <a href={`/posts/${post.id}`} class="has-text-weight-bold">
+                        {post.data.title}
+                      </a>
+                      <p class="is-size-7 has-text-grey mb-0">{post.data.description}</p>
+                    </div>
+                    <div class="column is-narrow">
+                      <span class={`tag ${categoryColors[post.data.category]}`}>
+                        {categoryLabels[post.data.category]}
+                      </span>
+                    </div>
+                    <div class="column is-narrow has-text-grey is-size-7">
+                      {post.data.date.toLocaleDateString('en-GB')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="/posts" class="card-footer-item">כל הפוסטים ←</a>
+            </footer>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</BaseLayout>

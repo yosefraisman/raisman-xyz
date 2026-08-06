@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  const chords = await getCollection('chords');
+  return chords.map(chord => ({
+    params: { slug: chord.id },
+    props: { chord },
+  }));
+}
+
+const { chord } = Astro.props;
+const { Content } = await render(chord);
+---
+
+<PostLayout
+  title={chord.data.title}
+  date={chord.data.date}
+  artist={chord.data.artist}
+>
+  <Content />
+</PostLayout>

@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostLayout from '../../layouts/PostLayout.astro';
+import SunTattoo from '../../components/SunTattoo.tsx';
+import GeniusSet from '../../components/GeniusSet.tsx';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map(app => ({
+    params: { slug: app.id },
+    props: { app },
+  }));
+}
+
+const { app } = Astro.props;
+
+if (!app) return Astro.redirect('/404');
+
+const { Content } = await render(app);
+---
+
+{app.data.externalUrl ? (
+  <PostLayout
+    title={`${app.data.emoji} ${app.data.title}`}
+    description={app.data.description}
+    date={app.data.date}
+    externalUrl={app.data.externalUrl}
+  >
+    <Content />
+  </PostLayout>
+) : (
+  <BaseLayout title={`${app.data.title} — יוסף`}>
+    <section class="section">
+      <div class="container">
+        <h1 class="title">{app.data.emoji}&nbsp;{app.data.title}</h1>
+        <p class="subtitle">{app.data.description}</p>
+        {app.id === 'sun-tattoo' ? (
+          <SunTattoo client:load />
+        ) : app.id === 'genius-set' ? (
+          <GeniusSet client:only="react" />
+        ) : (
+          <p class="has-text-grey">האפליקציה הזו עדיין לא זמינה.</p>
+        )}
+      </div>
+    </section>
+  </BaseLayout>
+)}
